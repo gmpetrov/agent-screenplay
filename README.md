@@ -154,6 +154,8 @@ Screenplay knows exactly where and when each click happens, and the box of every
 
 ## Development
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
 ```bash
 npm install
 npm run build
