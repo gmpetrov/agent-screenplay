@@ -476,8 +476,16 @@ async function clickablePoint(locator: Locator, box: Box, ts: TakeStep, target: 
         for (const dx of xs) {
           const x = b.x + dx;
           const y = b.y + dy;
-          const top = document.elementFromPoint(x, y);
-          if (top && (top === el || el.contains(top) || (top as Element).closest("label")?.contains(el))) return { x, y };
+          let top = document.elementFromPoint(x, y);
+          while (top) {
+            if (top === el || el.contains(top) || top.closest("label")?.contains(el)) return { x, y };
+            // Descend only into the host that actually won this hit test at each level.
+            // Starting in the target's shadow root instead could miss an outside overlay.
+            const root = top.shadowRoot;
+            const inner: Element | null | undefined = root?.elementFromPoint?.(x, y);
+            if (!inner || inner.getRootNode() !== root) break;
+            top = inner;
+          }
           if (top && !blocker) {
             const t = top as HTMLElement;
             blocker = `<${t.tagName.toLowerCase()}${t.id ? "#" + t.id : ""}${t.className && typeof t.className === "string" ? "." + t.className.trim().split(/\s+/).join(".") : ""}>`;
